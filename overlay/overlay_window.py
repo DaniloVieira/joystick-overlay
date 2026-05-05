@@ -216,11 +216,13 @@ class OverlayWindow(QWidget):
         )
 
         if target_element:
-            action_edit = QAction(f"Editar: {target_element.summary()}", self)
+            action_edit = QAction(
+                self.tr("Editar: {0}").format(target_element.summary()), self
+            )
             action_edit.triggered.connect(
                 lambda: self._request_edit_element(target_element)
             )
-            action_remove = QAction("Remover este elemento", self)
+            action_remove = QAction(self.tr("Remover este elemento"), self)
             action_remove.triggered.connect(
                 lambda: self._remove_element_confirmed(target_element)
             )
@@ -228,11 +230,11 @@ class OverlayWindow(QWidget):
             menu.addAction(action_remove)
             menu.addSeparator()
 
-        action_add = QAction("Adicionar elemento…", self)
+        action_add = QAction(self.tr("Adicionar elemento…"), self)
         action_add.triggered.connect(self.open_config_requested)
-        action_config = QAction("Abrir configurações", self)
+        action_config = QAction(self.tr("Abrir configurações"), self)
         action_config.triggered.connect(self.open_config_requested)
-        action_lock = QAction("Travar overlay", self)
+        action_lock = QAction(self.tr("Travar overlay"), self)
         action_lock.triggered.connect(self.toggle_lock)
 
         menu.addAction(action_add)

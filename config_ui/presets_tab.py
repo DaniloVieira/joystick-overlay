@@ -39,7 +39,7 @@ class PresetsTab(QWidget):
         root = QVBoxLayout(self)
 
         # --- presets salvos ---
-        saved_group = QGroupBox("Presets salvos")
+        saved_group = QGroupBox(self.tr("Presets salvos"))
         saved_layout = QVBoxLayout(saved_group)
 
         self._preset_list = QListWidget()
@@ -47,9 +47,9 @@ class PresetsTab(QWidget):
         saved_layout.addWidget(self._preset_list)
 
         btn_row = QHBoxLayout()
-        self._load_btn = QPushButton("Carregar")
-        self._rename_btn = QPushButton("Renomear")
-        self._delete_btn = QPushButton("Excluir")
+        self._load_btn = QPushButton(self.tr("Carregar"))
+        self._rename_btn = QPushButton(self.tr("Renomear"))
+        self._delete_btn = QPushButton(self.tr("Excluir"))
         self._load_btn.clicked.connect(self._load_preset)
         self._rename_btn.clicked.connect(self._rename_preset)
         self._delete_btn.clicked.connect(self._delete_preset)
@@ -61,20 +61,20 @@ class PresetsTab(QWidget):
         root.addWidget(saved_group)
 
         # --- salvar preset atual ---
-        save_group = QGroupBox("Salvar elementos atuais como preset")
+        save_group = QGroupBox(self.tr("Salvar elementos atuais como preset"))
         save_layout = QHBoxLayout(save_group)
         self._name_edit = QLineEdit()
-        self._name_edit.setPlaceholderText("Nome do preset (ex: Gran Turismo 7)")
-        save_btn = QPushButton("Salvar")
+        self._name_edit.setPlaceholderText(self.tr("Nome do preset (ex: Gran Turismo 7)"))
+        save_btn = QPushButton(self.tr("Salvar"))
         save_btn.clicked.connect(self._save_preset)
         save_layout.addWidget(self._name_edit, 1)
         save_layout.addWidget(save_btn)
         root.addWidget(save_group)
 
-        hint = QLabel(
+        hint = QLabel(self.tr(
             "Ao carregar um preset, os elementos atuais são substituídos. "
             "O preset em si não é alterado."
-        )
+        ))
         hint.setWordWrap(True)
         hint.setStyleSheet("color: #888; font-size: 11px;")
         root.addWidget(hint)
@@ -92,12 +92,12 @@ class PresetsTab(QWidget):
     def _save_preset(self) -> None:
         name = self._name_edit.text().strip()
         if not name:
-            QMessageBox.warning(self, "Nome inválido", "Informe um nome para o preset.")
+            QMessageBox.warning(self, self.tr("Nome inválido"), self.tr("Informe um nome para o preset."))
             return
         if name in self._config.list_presets():
             answer = QMessageBox.question(
-                self, "Substituir preset",
-                f"Preset '{name}' já existe. Substituir?",
+                self, self.tr("Substituir preset"),
+                self.tr("Preset '{0}' já existe. Substituir?").format(name),
             )
             if answer != QMessageBox.Yes:
                 return
@@ -111,8 +111,8 @@ class PresetsTab(QWidget):
             return
         name = item.text()
         answer = QMessageBox.question(
-            self, "Carregar preset",
-            f"Carregar preset '{name}'?\nOs elementos atuais serão substituídos.",
+            self, self.tr("Carregar preset"),
+            self.tr("Carregar preset '{0}'?\nOs elementos atuais serão substituídos.").format(name),
         )
         if answer != QMessageBox.Yes:
             return
@@ -126,7 +126,7 @@ class PresetsTab(QWidget):
             return
         old_name = item.text()
         new_name, ok = QInputDialog.getText(
-            self, "Renomear preset", "Novo nome:", text=old_name,
+            self, self.tr("Renomear preset"), self.tr("Novo nome:"), text=old_name,
         )
         if not ok:
             return
@@ -134,7 +134,10 @@ class PresetsTab(QWidget):
         if not new_name:
             return
         if not self._config.rename_preset(old_name, new_name):
-            QMessageBox.warning(self, "Erro", f"Não foi possível renomear: '{new_name}' já existe.")
+            QMessageBox.warning(
+                self, self.tr("Erro"),
+                self.tr("Não foi possível renomear: '{0}' já existe.").format(new_name),
+            )
         self.refresh()
 
     def _delete_preset(self) -> None:
@@ -143,8 +146,8 @@ class PresetsTab(QWidget):
             return
         name = item.text()
         answer = QMessageBox.question(
-            self, "Excluir preset",
-            f"Excluir o preset '{name}'? Esta ação não pode ser desfeita.",
+            self, self.tr("Excluir preset"),
+            self.tr("Excluir o preset '{0}'? Esta ação não pode ser desfeita.").format(name),
         )
         if answer == QMessageBox.Yes:
             self._config.delete_preset(name)

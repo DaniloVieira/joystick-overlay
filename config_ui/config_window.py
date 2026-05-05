@@ -65,7 +65,7 @@ class ConfigWindow(QDialog):
         parent=None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Joystick Overlay — Configurações")
+        self.setWindowTitle(self.tr("Joystick Overlay — Configurações"))
         self.setMinimumSize(500, 420)
         self.setStyleSheet(_STYLE)
         self._config = config_manager
@@ -81,11 +81,11 @@ class ConfigWindow(QDialog):
         root = QVBoxLayout(self)
 
         tabs = QTabWidget()
-        tabs.addTab(self._build_elements_tab(), "Elementos")
-        tabs.addTab(self._build_appearance_tab(), "Aparência")
+        tabs.addTab(self._build_elements_tab(), self.tr("Elementos"))
+        tabs.addTab(self._build_appearance_tab(), self.tr("Aparência"))
         self._presets_tab = PresetsTab(self._config, self._overlay)
         self._presets_tab.preset_loaded.connect(self._on_preset_loaded)
-        tabs.addTab(self._presets_tab, "Presets")
+        tabs.addTab(self._presets_tab, self.tr("Presets"))
         root.addWidget(tabs)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
@@ -97,28 +97,28 @@ class ConfigWindow(QDialog):
         layout = QVBoxLayout(w)
 
         # --- dispositivos ---
-        dev_group = QGroupBox("Dispositivos conectados")
+        dev_group = QGroupBox(self.tr("Dispositivos conectados"))
         dev_layout = QHBoxLayout(dev_group)
-        self._dev_label = QLabel("Clique em Atualizar para detectar joysticks")
+        self._dev_label = QLabel(self.tr("Clique em Atualizar para detectar joysticks"))
         self._dev_label.setWordWrap(True)
         self._dev_label.setStyleSheet("color: #aaa; font-size: 11px;")
-        refresh_btn = QPushButton("Atualizar")
+        refresh_btn = QPushButton(self.tr("Atualizar"))
         refresh_btn.clicked.connect(self._refresh_devices)
         dev_layout.addWidget(self._dev_label, 1)
         dev_layout.addWidget(refresh_btn)
         layout.addWidget(dev_group)
 
         # --- lista de elementos ---
-        elem_group = QGroupBox("Elementos do overlay")
+        elem_group = QGroupBox(self.tr("Elementos do overlay"))
         elem_layout = QVBoxLayout(elem_group)
         self._element_list = QListWidget()
         self._element_list.setMinimumHeight(140)
         elem_layout.addWidget(self._element_list)
 
         btn_row = QHBoxLayout()
-        add_btn = QPushButton("Adicionar")
-        edit_btn = QPushButton("Editar")
-        remove_btn = QPushButton("Remover")
+        add_btn = QPushButton(self.tr("Adicionar"))
+        edit_btn = QPushButton(self.tr("Editar"))
+        remove_btn = QPushButton(self.tr("Remover"))
         add_btn.clicked.connect(self._add_element)
         edit_btn.clicked.connect(self._edit_element)
         remove_btn.clicked.connect(self._remove_element)
@@ -129,10 +129,10 @@ class ConfigWindow(QDialog):
         elem_layout.addLayout(btn_row)
         layout.addWidget(elem_group)
 
-        hint = QLabel(
+        hint = QLabel(self.tr(
             "Dica: com o overlay destravado, arraste os elementos diretamente na tela "
             "para posicioná-los. Botão direito sobre um elemento permite editar ou remover."
-        )
+        ))
         hint.setWordWrap(True)
         hint.setStyleSheet("color: #888; font-size: 11px;")
         layout.addWidget(hint)
@@ -143,11 +143,11 @@ class ConfigWindow(QDialog):
         w = QWidget()
         layout = QVBoxLayout(w)
 
-        appear_group = QGroupBox("Overlay")
+        appear_group = QGroupBox(self.tr("Overlay"))
         appear_layout = QVBoxLayout(appear_group)
 
         opacity_row = QHBoxLayout()
-        opacity_row.addWidget(QLabel("Opacidade:"))
+        opacity_row.addWidget(QLabel(self.tr("Opacidade:")))
         self._opacity_slider = QSlider(Qt.Horizontal)
         self._opacity_slider.setRange(10, 100)
         self._opacity_slider.setValue(int(self._config.opacity * 100))
@@ -158,7 +158,7 @@ class ConfigWindow(QDialog):
         appear_layout.addLayout(opacity_row)
 
         bg_alpha_row = QHBoxLayout()
-        bg_alpha_row.addWidget(QLabel("Opacidade do fundo:"))
+        bg_alpha_row.addWidget(QLabel(self.tr("Opacidade do fundo:")))
         self._bg_alpha_slider = QSlider(Qt.Horizontal)
         self._bg_alpha_slider.setRange(0, 100)
         self._bg_alpha_slider.setValue(int(self._config.bg_alpha / 255 * 100))
@@ -168,9 +168,9 @@ class ConfigWindow(QDialog):
         bg_alpha_row.addWidget(self._bg_alpha_label)
         appear_layout.addLayout(bg_alpha_row)
 
-        lock_note = QLabel(
+        lock_note = QLabel(self.tr(
             "Para travar/destravar o overlay use o ícone na bandeja do sistema (System Tray)."
-        )
+        ))
         lock_note.setWordWrap(True)
         lock_note.setStyleSheet("color: #888; font-size: 11px;")
         appear_layout.addWidget(lock_note)
@@ -185,9 +185,11 @@ class ConfigWindow(QDialog):
         self._devices = self._joystick_adapter.enumerate()
         if self._devices:
             names = " · ".join(d["name"] for d in self._devices)
-            self._dev_label.setText(f"{len(self._devices)} dispositivo(s): {names}")
+            self._dev_label.setText(
+                self.tr("{0} dispositivo(s): {1}").format(len(self._devices), names)
+            )
         else:
-            self._dev_label.setText("Nenhum joystick detectado.")
+            self._dev_label.setText(self.tr("Nenhum joystick detectado."))
 
     def _load_elements(self) -> None:
         self._element_list.clear()
@@ -204,7 +206,7 @@ class ConfigWindow(QDialog):
         if not self._devices:
             self._refresh_devices()
         if not self._devices:
-            QMessageBox.warning(self, "Sem dispositivos", "Nenhum joystick detectado.")
+            QMessageBox.warning(self, self.tr("Sem dispositivos"), self.tr("Nenhum joystick detectado."))
             return
 
         dialog = ElementEditorDialog(self._devices, self._joystick_adapter, parent=self)
@@ -253,8 +255,8 @@ class ConfigWindow(QDialog):
         data = item.data(Qt.UserRole)
         answer = QMessageBox.question(
             self,
-            "Remover elemento",
-            f"Remover este elemento?\n{OverlayElement.from_dict(data).summary()}",
+            self.tr("Remover elemento"),
+            self.tr("Remover este elemento?\n{0}").format(OverlayElement.from_dict(data).summary()),
         )
         if answer != QMessageBox.Yes:
             return

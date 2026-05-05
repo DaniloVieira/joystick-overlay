@@ -11,12 +11,9 @@ a = Analysis(
     binaries=[],
     datas=[
         ("assets", "assets"),
+        ("translations/*.qm", "translations"),
     ],
     hiddenimports=[
-        "pygame",
-        "pygame.joystick",
-        "pygame.event",
-        # PySide6 plataforma
         "PySide6.QtCore",
         "PySide6.QtGui",
         "PySide6.QtWidgets",
@@ -25,11 +22,6 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        "pygame.mixer",
-        "pygame.font",
-        "pygame.display",
-        "pygame.image",
-        "pygame.surfarray",
         "tkinter",
         "matplotlib",
         "numpy",

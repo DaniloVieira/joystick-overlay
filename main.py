@@ -4,7 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, QLocale, Qt, QTranslator
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
@@ -33,6 +33,15 @@ def _collect_required_guids(config: ConfigManager) -> set[str]:
 def main() -> None:
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)  # o overlay fechar não encerra o app
+
+    translator = QTranslator()
+    locale = QLocale.system().name()
+    qm_path = Path(__file__).parent / "translations" / f"{locale}.qm"
+    if qm_path.exists():
+        translator.load(str(qm_path))
+        app.installTranslator(translator)
+
+    _t = lambda s: QCoreApplication.translate("MainWindow", s)
 
     # --- wiring das dependências ---
     platform_adapter = create_window_adapter()
@@ -100,36 +109,36 @@ def main() -> None:
         "QMenu::item:selected { background: #444; }"
     )
 
-    action_config = tray_menu.addAction("Configurações")
+    action_config = tray_menu.addAction(_t("Configurações"))
     action_config.triggered.connect(open_config)
 
     tray_menu.addSeparator()
 
-    action_hide = tray_menu.addAction("Esconder overlay")
+    action_hide = tray_menu.addAction(_t("Esconder overlay"))
 
     def _on_hide_toggled() -> None:
         overlay.toggle_visibility()
-        action_hide.setText("Mostrar overlay" if not overlay.isVisible() else "Esconder overlay")
+        action_hide.setText(_t("Mostrar overlay") if not overlay.isVisible() else _t("Esconder overlay"))
 
     action_hide.triggered.connect(_on_hide_toggled)
 
-    action_lock = tray_menu.addAction("Travar overlay")
+    action_lock = tray_menu.addAction(_t("Travar overlay"))
     action_lock.setCheckable(True)
     action_lock.setChecked(overlay.is_locked)
 
     def _on_lock_toggled(checked: bool) -> None:
         overlay.set_locked(checked)
-        action_lock.setText("Destravar overlay" if checked else "Travar overlay")
+        action_lock.setText(_t("Destravar overlay") if checked else _t("Travar overlay"))
 
     action_lock.triggered.connect(_on_lock_toggled)
     overlay.lock_toggled.connect(lambda locked: (
         action_lock.setChecked(locked),
-        action_lock.setText("Destravar overlay" if locked else "Travar overlay"),
+        action_lock.setText(_t("Destravar overlay") if locked else _t("Travar overlay")),
     ))
 
     tray_menu.addSeparator()
 
-    action_quit = tray_menu.addAction("Sair")
+    action_quit = tray_menu.addAction(_t("Sair"))
 
     def _quit() -> None:
         poller.stop()
@@ -148,8 +157,8 @@ def main() -> None:
     # notificações de desconexão
     def _on_device_disconnected(guid: str) -> None:
         tray_icon.showMessage(
-            "Joystick desconectado",
-            f"Dispositivo GUID {guid[:8]}… foi desconectado.",
+            _t("Joystick desconectado"),
+            _t("Dispositivo GUID {0}… foi desconectado.").format(guid[:8]),
             QSystemTrayIcon.MessageIcon.Warning,
             3000,
         )
