@@ -11,6 +11,9 @@ __pycache__/
 build/
 dist/
 
+# Inno Setup output
+installer_output/
+
 # Claude Code local settings
 .claude/
 
