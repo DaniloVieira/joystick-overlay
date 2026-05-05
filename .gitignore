@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# PyInstaller output
+build/
+dist/
+
+# Claude Code local settings
+.claude/
+
+# OS
+Thumbs.db
+.DS_Store
